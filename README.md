@@ -1,4 +1,6 @@
-# substack-mirror
+<h1 align="center">
+  <img src=".github/logo.svg" alt="substack-mirror" width="696">
+</h1>
 
 Keep writing your blog in Markdown. substack-mirror copies each post to your Substack newsletter, and keeps the copy up to date every time you push a change.
 
