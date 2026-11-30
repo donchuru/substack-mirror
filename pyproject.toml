@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "substack-mirror"
+dynamic = ["version"]
+description = "Mirror your Markdown blog to Substack: new posts become drafts, edits update the live post."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "donchuru" }]
+keywords = ["substack", "newsletter", "blog", "hugo", "jekyll", "astro", "eleventy", "github-actions"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP :: Site Management",
+]
+dependencies = [
+    # Pinned exactly: substack-mirror relies on its node markers and request internals.
+    "python-substack==0.10.0",
+    "python-frontmatter>=1.1,<2",
+    "python-dotenv>=1.0,<2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+substack-mirror = "substack_mirror.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/donchuru/substack-mirror"
+Issues = "https://github.com/donchuru/substack-mirror/issues"
+
+[tool.hatch.version]
+path = "src/substack_mirror/__init__.py"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

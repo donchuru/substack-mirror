@@ -1,0 +1,34 @@
+# Save as .github/workflows/substack-mirror.yml in your blog's repository,
+# then change the two URLs marked below.
+name: Substack mirror
+
+on:
+  push:
+    branches: [main] # your default branch
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Post to mirror now (leave empty to just check your setup)"
+        required: false
+  schedule:
+    - cron: "0 14 * * 1" # Mondays: fails, and GitHub emails you, if your Substack cookie has expired
+
+# One run at a time, so two quick pushes can't both create a draft for the same post.
+concurrency:
+  group: substack-mirror
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: donchuru/substack-mirror@v1
+        with:
+          cookie: ${{ secrets.SUBSTACK_COOKIE }}
+          substack-url: https://you.substack.com # ← your Substack
+          blog-url: https://example.com # ← your blog
+          slug: ${{ inputs.slug }}

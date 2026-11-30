@@ -1,0 +1,81 @@
+name: Substack Mirror
+description: Mirror Markdown blog posts to Substack. New posts become drafts; edits update the live post. Never sends email.
+author: donchuru
+branding:
+  icon: copy
+  color: orange
+
+inputs:
+  cookie:
+    description: Your Substack session cookie (the value of substack.sid). Pass it from a repository secret.
+    required: true
+  substack-url:
+    description: The Substack publication to post to, e.g. https://you.substack.com or your custom domain.
+    required: true
+  blog-url:
+    description: Your blog's address, e.g. https://example.com. Used for links back to your posts.
+    required: true
+  preset:
+    description: Your blog generator (hugo, jekyll, astro or eleventy). Detected from your repo when empty.
+    default: ""
+  posts-dir:
+    description: Folder holding your Markdown posts. Defaults to the preset's.
+    default: ""
+  static-dir:
+    description: Folder that root-relative image paths like /images/a.png point into. Defaults to the preset's.
+    default: ""
+  permalink:
+    description: Your post URL pattern, using {slug}, {year}, {month} and {day}. Defaults to the preset's.
+    default: ""
+  since:
+    description: Only mirror posts dated on or after this date (YYYY-MM-DD).
+    default: ""
+  footer:
+    description: Add an "Originally published at" link to each post.
+    default: "true"
+  dry-run:
+    description: Show what would happen without changing anything on Substack.
+    default: "false"
+  slug:
+    description: Mirror just this post. Leave empty to mirror the posts changed by a push.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.12"
+
+    - name: Install substack-mirror
+      shell: bash
+      run: pip install --quiet --disable-pip-version-check "$GITHUB_ACTION_PATH"
+
+    # Inputs reach the script only through env, never ${{ }} inside run, so
+    # they can't inject shell commands.
+    - name: Mirror to Substack
+      shell: bash
+      env:
+        SUBSTACK_MIRROR_COOKIE: ${{ inputs.cookie }}
+        SUBSTACK_MIRROR_SUBSTACK_URL: ${{ inputs.substack-url }}
+        SUBSTACK_MIRROR_BLOG_URL: ${{ inputs.blog-url }}
+        SUBSTACK_MIRROR_PRESET: ${{ inputs.preset }}
+        SUBSTACK_MIRROR_POSTS_DIR: ${{ inputs.posts-dir }}
+        SUBSTACK_MIRROR_STATIC_DIR: ${{ inputs.static-dir }}
+        SUBSTACK_MIRROR_PERMALINK: ${{ inputs.permalink }}
+        SUBSTACK_MIRROR_SINCE: ${{ inputs.since }}
+        SUBSTACK_MIRROR_FOOTER: ${{ inputs.footer }}
+        SUBSTACK_MIRROR_DRY_RUN: ${{ inputs.dry-run }}
+        SLUG: ${{ inputs.slug }}
+        EVENT: ${{ github.event_name }}
+        BEFORE: ${{ github.event.before }}
+        AFTER: ${{ github.sha }}
+      run: |
+        if [ -n "$SLUG" ]; then
+          substack-mirror sync --slug "$SLUG"
+        elif [ "$EVENT" = "push" ]; then
+          substack-mirror sync --from "$BEFORE" --to "$AFTER"
+        else
+          # Scheduled and manual runs without a slug check the setup instead.
+          substack-mirror check-auth
+        fi
